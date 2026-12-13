@@ -1,5 +1,7 @@
 # Spare-parts stock planning
 
+**[Open the live demo](https://nk-211.github.io/spare-parts-stock-planning/)**
+
 **Fill more orders without holding more stock.**
 
 On a test year of real car spare-part sales, giving recent months more weight raised the share of units served from **74.2% to 81.8%**, with the same average stock.

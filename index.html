@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spare-parts stock planning | Nithish Kannan</title><style>
+:root{--bg:#fff;--card:#f6f7f9;--ink:#14171c;--mute:#5a6270;--line:#e3e6ea;--a:#2a78d6;--b:#eb6834}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--card:#222325;--ink:#f1f2f4;--mute:#a7adb8;--line:#34363a;--a:#3987e5;--b:#d95926}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 60px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.2rem;margin:40px 0 8px}
+p{margin:8px 0;max-width:68ch}.mute{color:var(--mute)}a{color:var(--a)}
+.controls{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0 16px}label{display:block;font-size:.85rem;color:var(--mute)}
+select{display:block;font:inherit;padding:6px 8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;min-width:160px}
+input[type=range]{width:min(420px,80vw)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tile{background:var(--card);border-radius:10px;padding:16px}.big{font-size:2.2rem;font-weight:650}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mute);font-size:12px}.grid{stroke:var(--line)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:.8rem;display:none;white-space:pre}
+</style></head><body><main>
+<h1>Spare-parts stock planning</h1>
+<p><strong>Can a parts business fill more orders without holding more stock?</strong> Move the slider and compare two ways of setting stock levels, tested on a later year of real monthly sales for 2,509 car parts.</p>
+<div class="controls"><div><label for="lead">Delivery time</label><select id="lead"><option value="1">1 month</option><option value="2">2 months</option></select></div>
+<div><label for="stock">Average stock you can hold: <strong id="sv"></strong> units</label><input type="range" id="stock" step="1"></div></div>
+<div class="tiles"><div class="tile"><div><span class="key" style="background:var(--a)"></span>Usual rule: average sales</div><div class="big" id="u"></div><div class="mute">of units served from stock</div></div>
+<div class="tile"><div><span class="key" style="background:var(--b)"></span>Recent months count more</div><div class="big" id="r"></div><div class="mute" id="gain"></div></div></div>
+<h2>Stock held against units served</h2><svg id="c" viewBox="0 0 800 380" role="img" aria-label="Line chart of units served against stock held for two rules"></svg>
+<h2>All five rules at this stock level</h2><div class="scroll"><table><thead><tr><th>Rule</th><th>Units served</th></tr></thead><tbody id="t"></tbody></table></div>
+<h2>What this shows</h2><p>Giving recent months more weight did as well as the probability models. The gain comes from following changes in demand, so it can be done in Excel.</p>
+<h2>Limits</h2><p class="mute">One business and one test year. Part prices are not in the data and delivery times are assumed. The recent-weighted rule was added after the first test results.</p>
+<p><a href="https://github.com/Nk-211/spare-parts-stock-planning">Code and data source</a></p>
+<p class="mute">By Nithish Kannan. <a href="https://nk-211.github.io">Portfolio</a></p></main><div id="tip"></div>
+<script>const D={"1":{"months_of_cover":[[1902.92,40.3632],[2250.71,46.886],[2722.08,53.2972],[3286.17,59.2864],[3869.17,64.2083],[4400.5,67.9038],[5638.75,74.2434],[6951.83,78.4963],[8209.79,81.9608],[10948.92,87.0022],[13687.08,90.0127],[16336.67,92.0357],[21880.33,94.6161],[27473.08,96.1134]],"recent_months_of_cover":[[1931.12,41.4384],[2206.54,48.877],[2666.83,57.5661],[3204.54,64.7579],[3747.92,70.5161],[4349.92,75.1991],[5594.88,81.6741],[6913.54,86.1978],[8249.46,89.3517],[10986.33,92.6888],[13773.12,94.6082],[16555.71,95.6594],[22201.0,96.9098],[27899.04,97.6505]],"poisson":[[799.96,28.791],[1149.38,37.4403],[1545.46,45.4205],[2021.79,53.114],[2656.62,60.9191],[3466.75,68.5887],[4003.21,72.7381],[4713.71,77.2778],[5190.92,79.5636],[5890.62,82.6298],[6710.79,85.4014],[7315.88,87.2491],[8295.83,89.3278],[9292.71,91.1994],[11416.5,93.6285]],"negative_binomial":[[315.46,15.5225],[637.38,25.5416],[1042.5,35.7439],[1557.38,46.3284],[2377.67,57.7413],[3567.38,69.5683],[4470.79,75.9398],[5795.71,82.4068],[6793.5,85.9828],[8240.83,89.3756],[10112.54,92.41],[11653.67,93.8993],[14312.92,95.6674],[17054.96,96.8063],[23554.17,98.0248]],"past_windows":[[331.25,12.1854],[604.62,18.8356],[941.0,25.3106],[1481.08,35.043],[2326.08,47.2762],[3793.0,62.1695],[4929.33,70.5957],[6599.33,79.6591],[7580.42,83.0519],[10023.12,88.0774],[10958.0,89.965],[13001.67,92.4498],[13001.67,92.4498],[13001.67,92.4498],[13001.67,92.4498]],"_":{"budget":5639,"lo":1950,"hi":11250}},"2":{"months_of_cover":[[1838.46,36.8031],[2411.92,46.0019],[3197.67,54.6193],[3946.21,60.6961],[4789.92,65.9286],[5746.21,70.0303],[7587.21,76.2424],[9514.88,80.6547],[11523.67,84.1829],[15545.25,88.8022],[19618.38,91.6932],[23673.71,93.3976],[31941.12,95.755],[40223.08,96.7506]],"recent_months_of_cover":[[1806.88,37.0261],[2334.21,48.9567],[3028.54,59.151],[3817.71,67.1153],[4655.0,72.8895],[5541.71,77.9468],[7443.04,84.6209],[9384.92,88.5792],[11380.33,91.1915],[15455.75,94.0427],[19555.42,95.5718],[23740.5,96.4638],[32078.71,97.4435],[40410.88,98.0169]],"poisson":[[1337.08,38.5314],[1784.38,46.1851],[2289.75,53.1539],[2872.62,59.5014],[3621.92,65.8171],[4530.88,72.0373],[5132.79,75.6531],[5986.58,79.5476],[6553.0,81.6821],[7290.88,83.9997],[8229.83,86.5881],[8909.75,87.9898],[10061.46,90.0048],[11145.0,91.5419],[13582.38,93.9073]],"negative_binomial":[[745.21,26.7044],[1164.21,36.1182],[1728.96,45.7072],[2450.75,55.0175],[3436.79,64.3437],[4853.21,73.9965],[5903.79,79.1574],[7483.17,84.5651],[8593.96,87.4084],[10210.5,90.2676],[12313.33,92.5773],[13975.38,93.9232],[16898.46,95.5798],[19825.38,96.5992],[26693.83,97.7859]],"past_windows":[[707.25,19.2418],[1084.42,26.0911],[1604.5,33.259],[2418.42,42.9914],[3494.08,54.7467],[5351.79,68.0551],[6819.04,75.2708],[8517.0,80.9653],[10838.25,85.6324],[12535.29,88.3323],[13034.58,89.503],[14817.92,91.526],[14817.92,91.526],[14817.92,91.526],[14817.92,91.526]],"_":{"budget":7587,"lo":1850,"hi":13550}}};
+const $=id=>document.getElementById(id), tip=$('tip');
+function hover(e,t){tip.textContent=t;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-200)+'px';tip.style.top=(e.clientY+12)+'px'}
+function out(){tip.style.display='none'}
+const N={"months_of_cover": "Months of average sales (usual rule)", "recent_months_of_cover": "Months of recent-weighted sales", "poisson": "Poisson service level", "negative_binomial": "Negative binomial service level", "past_windows": "Past windows (no formula)"}, sel=$('lead'), sl=$('stock');
+const at=(c,x)=>{if(x<c[0][0]||x>c[c.length-1][0])return null;for(let i=1;i<c.length;i++)if(x<=c[i][0]){const[a,p]=c[i-1],[b,q]=c[i];return p+(q-p)*(b===a?0:(x-a)/(b-a))}return c[c.length-1][1]};
+const pct=v=>v===null?'not tested':v.toFixed(1)+'%';
+function draw(){const d=D[sel.value],m=d._,x=+sl.value,W=800,H=380,L=44,R=16,T=12,B=40;
+const u=at(d.months_of_cover,x),r=at(d.recent_months_of_cover,x);
+$('sv').textContent=x.toLocaleString();$('u').textContent=pct(u);$('r').textContent=pct(r);
+$('gain').textContent=(u!==null&&r!==null)?(r-u>=0?'+':'')+(r-u).toFixed(1)+' points against the usual rule':'';
+const X=v=>L+(v-m.lo)/(m.hi-m.lo)*(W-L-R),Y=v=>T+(100-v)/70*(H-T-B);let s='';
+for(let g=30;g<=100;g+=10)s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${Y(g)}" y2="${Y(g)}"/><text x="${L-6}" y="${Y(g)+4}" text-anchor="end">${g}%</text>`;
+for(let i=0;i<=4;i++){const v=m.lo+(m.hi-m.lo)*i/4;s+=`<text x="${X(v)}" y="${H-20}" text-anchor="${i==0?'start':i==4?'end':'middle'}">${Math.round(v).toLocaleString()}</text>`}
+s+=`<text x="${(W+L)/2}" y="${H-2}" text-anchor="middle">Average units held in stock</text>`;
+for(const[k,col]of[['months_of_cover','var(--a)'],['recent_months_of_cover','var(--b)']]){let p='';for(let i=0;i<=120;i++){const v=m.lo+(m.hi-m.lo)*i/120,y=at(d[k],v);if(y!==null)p+=(p?'L':'M')+X(v).toFixed(1)+' '+Y(Math.max(30,y)).toFixed(1)}s+=`<path d="${p}" fill="none" stroke="${col}" stroke-width="2"/>`;const y=at(d[k],x);if(y!==null)s+=`<circle cx="${X(x)}" cy="${Y(Math.max(30,y))}" r="5" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`}
+s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="3 4"/><rect id="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
+$('c').innerHTML=s;const hit=$('hit');hit.onmouseleave=out;hit.onmousemove=e=>{const b=$('c').getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W,v=Math.min(m.hi,Math.max(m.lo,m.lo+(px-L)/(W-L-R)*(m.hi-m.lo)));hover(e,Math.round(v).toLocaleString()+' units\nUsual: '+pct(at(d.months_of_cover,v))+'\nRecent: '+pct(at(d.recent_months_of_cover,v)))};
+$('t').innerHTML=Object.entries(N).map(([k,n])=>`<tr><td>${n}</td><td>${pct(at(d[k],x))}</td></tr>`).join('')}
+function reset(){const m=D[sel.value]._;sl.min=m.lo;sl.max=m.hi;sl.value=m.budget;draw()}
+sel.onchange=reset;sl.oninput=draw;reset();
+</script></body></html>
